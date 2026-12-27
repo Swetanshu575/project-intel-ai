@@ -1,73 +1,39 @@
-🧠 Fine-Tuning LLaMA 3 Vision Model for Radiology Image Captioning
-This project fine-tunes the unsloth/Llama-3.2-11B-Vision-Instruct model to describe medical images (X-rays) using a small radiology dataset. The goal is to train a vision-language model to accurately generate captions for radiology images, simulating the expertise of a radiographer.
+# Radiology Captioning with Llama 3.2 Vision
 
-🖼️ Project Objective
-"You are an expert radiographer. Describe accurately what you see in this image."
+Fine-tunes Llama 3.2 11B Vision to describe medical images, using LoRA on a free Colab GPU. The notebook shows a sample of what the model writes before and after training.
 
-Using this instruction, the model is trained to produce expert-level descriptions of X-ray images.
+> A learning project. The captions must not be used for diagnosis.
 
-📦 Dataset
-Name: unsloth/Radiology_mini (from Hugging Face)
+## The run in this repository
 
-Contains: Medical images with descriptive captions
+| | |
+| --- | --- |
+| Base model | `unsloth/Llama-3.2-11B-Vision-Instruct`, loaded in 4-bit |
+| Data | `unsloth/Radiology_mini`, 1,978 images with captions |
+| Method | LoRA on the vision and language layers, 67M trainable parameters |
+| Training | 30 steps, effective batch size 8, learning rate 2e-4 |
+| Hardware | Tesla T4, 15.7 minutes, 10.7 GB peak memory |
 
-Format: Each sample includes:
+The notebook prints one sample before training and one after, on different images. The first is long general commentary and the second is a short caption in the style of the dataset. The 30 steps cover about an eighth of the data once, so this shows that the pipeline works. It is not a measure of accuracy.
 
-An X-ray image
+## Run it
 
-A textual description (caption)
+Open [`notebooks/radiology_finetune.ipynb`](notebooks/radiology_finetune.ipynb) in Google Colab, choose a T4 GPU and run the cells in order. For a local machine with an NVIDIA GPU and at least 12 GB of memory:
 
-🔧 Model Setup
-Base Model: unsloth/Llama-3.2-11B-Vision-Instruct
+```bash
+git clone https://github.com/Swetanshu575/project-intel-ai.git
+cd project-intel-ai
+pip install -r requirements.txt jupyter
+jupyter notebook notebooks/radiology_finetune.ipynb
+```
 
-Frameworks Used:
+The last cell saves the LoRA adapter to `lora_model/`. Set `HF_REPO` and `HF_TOKEN` if you want to publish the merged model.
 
-transformers
+## Next steps
 
-datasets
+- Hold out part of the data and score captions with BLEU, ROUGE and a review by someone with clinical training.
+- Train for at least one full epoch.
 
-unsloth
+## Credits
 
-trl (for SFT - Supervised Fine-Tuning)
-
-PEFT: LoRA-based fine-tuning applied to both vision and language layers
-
-🚀 Steps Performed
-Model Loading: Load the Unsloth LLaMA-3 Vision model in 4-bit with gradient checkpointing.
-
-Dataset Loading: Import the mini radiology dataset.
-
-Conversion to Chat Format: Each example is converted to a conversation (instruction + image).
-
-Pre-training Evaluation: Test the model’s generation before training.
-
-Training Setup: Prepares the model for supervised fine-tuning (SFT).
-
-Training (not fully included): Setup for SFTTrainer is partially visible.
-
-🛠️ Installation
-bash
-Copy
-Edit
-pip install unsloth
-pip install transformers datasets trl
-📌 To Do
- Complete SFTTrainer setup and run fine-tuning
-
- Add evaluation metrics (BLEU, ROUGE)
-
- Deploy the model via API or web app
-
- Explore full radiology dataset
-
-📜 License
-This project is intended for research and educational purposes only. Ensure you follow any dataset-specific license agreements.
-
-Would you like me to generate a requirements.txt or refactor this into a Python script too? ​​
-
-
-
-
-
-
-
+The notebook follows [Unsloth's](https://github.com/unslothai/unsloth) vision fine-tuning example and a tutorial by Mervin Praison.
